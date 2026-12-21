@@ -1,0 +1,6 @@
+{
+  "name": "Wayfarer Ledger",
+  "description": "Smart travel and expense planner with trip budgets, category breakdowns, and receipt logging.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

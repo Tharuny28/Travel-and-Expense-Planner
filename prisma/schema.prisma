@@ -1,0 +1,93 @@
+// Canonical PostgreSQL Prisma Schema for Smart Travel & Expense Planner
+// Defines users, trips, categories, and expenses with explicit foreign key relationships.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TripStatus {
+  UPCOMING
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  passwordHash String     @map("password_hash")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  trips      Trip[]
+  categories Category[]
+  expenses   Expense[]
+
+  @@map("users")
+}
+
+model Trip {
+  id          String     @id @default(cuid())
+  userId      String     @map("user_id")
+  title       String
+  destination String
+  startDate   DateTime   @map("start_date") @db.Date
+  endDate     DateTime   @map("end_date") @db.Date
+  budgetCents Int        @map("budget_cents")
+  currency    String     @default("USD") @db.VarChar(3)
+  status      TripStatus @default(UPCOMING)
+  coverImage  String?    @map("cover_image")
+  notes       String?
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expenses Expense[]
+
+  @@index([userId, startDate])
+  @@map("trips")
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  name      String
+  colorHex  String   @default("#0F766E") @map("color_hex")
+  isDefault Boolean  @default(false) @map("is_default")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expenses Expense[]
+
+  @@unique([userId, name])
+  @@map("categories")
+}
+
+model Expense {
+  id            String   @id @default(cuid())
+  userId        String   @map("user_id")
+  tripId        String   @map("trip_id")
+  categoryId    String   @map("category_id")
+  merchant      String
+  description   String?
+  amountCents   Int      @map("amount_cents")
+  currency      String   @default("USD") @db.VarChar(3)
+  incurredAt    DateTime @map("incurred_at") @db.Date
+  paymentMethod String   @default("Corporate Card") @map("payment_method")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip     Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([tripId, incurredAt])
+  @@index([userId, categoryId])
+  @@map("expenses")
+}
