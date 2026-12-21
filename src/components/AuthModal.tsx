@@ -93,7 +93,7 @@ export function AuthModal({
       <div className="bg-white border border-slate-200 rounded-xl w-full max-w-md shadow-lg overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
           <h2 id="auth-modal-title" className="font-display text-lg font-semibold text-slate-900">
-            {mode === 'login' ? 'Sign In to Account' : 'Create Private Account'}
+            {mode === 'login' ? 'Open Local Profile' : 'Create Local Profile'}
           </h2>
           <button
             type="button"
@@ -106,6 +106,9 @@ export function AuthModal({
         </div>
 
         <div className="p-6 space-y-5">
+          <p className="text-xs text-slate-500 leading-relaxed">
+            Profiles and trip ledgers are saved directly in your browser using localStorage. No external server is required.
+          </p>
           <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg">
             <button
               type="button"

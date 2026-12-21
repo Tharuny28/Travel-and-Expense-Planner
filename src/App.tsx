@@ -70,7 +70,7 @@ export default function App() {
     let mounted = true;
     const bootstrap = async () => {
       try {
-        const auth = await api.loginDemo();
+        const auth = await api.restoreSession();
         if (!mounted) return;
         setUser(auth.user);
         await loadWorkspaceData();
@@ -79,7 +79,7 @@ export default function App() {
         setGlobalError(
           err instanceof ApiError
             ? err.message
-            : 'Unable to connect to the Wayfarer Ledger API server.'
+            : 'Unable to load your local Wayfarer Ledger workspace.'
         );
         setLoading(false);
       }
@@ -194,6 +194,23 @@ export default function App() {
     await loadWorkspaceData();
   };
 
+  const handleExportJson = () => {
+    const json = api.exportWorkspaceJson();
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `wayfarer-ledger-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleResetDemoData = async () => {
+    const auth = await api.resetDemoWorkspace();
+    setUser(auth.user);
+    await loadWorkspaceData();
+  };
+
   const selectedTrip = trips.find((t) => t.id === selectedTripId) ?? trips[0] ?? null;
 
   return (
@@ -281,7 +298,15 @@ export default function App() {
               />
             )}
 
-            {activeSection === 'schema' && <SchemaExplorerView />}
+            {activeSection === 'schema' && (
+              <SchemaExplorerView
+                tripCount={trips.length}
+                expenseCount={expenses.length}
+                categoryCount={categories.length}
+                onExportJson={handleExportJson}
+                onResetDemoData={handleResetDemoData}
+              />
+            )}
           </div>
         </main>
       </div>
